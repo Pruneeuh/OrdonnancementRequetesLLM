@@ -2,8 +2,6 @@ n = 30;
 reception = [208, 339, 30, 231, 234, 63, 74, 366, 277, 160, 212, 206, 236, 185, 82, 327, 420, 88, 311, 207, 420, 143, 412, 117, 89, 379, 272, 189, 249, 132];
 deadline = [266, 534, 232, 419, 393, 123, 237, 470, 393, 240, 398, 280, 349, 240, 205, 404, 461, 148, 338, 331, 516, 348, 568, 169, 135, 540, 382, 347, 344, 191];
 longueur = [110, 235, 234, 245, 225, 330, 313, 120, 127, 151, 279, 115, 145, 282, 175, 143, 231, 349, 147, 224, 156, 246, 306, 351, 243, 203, 302, 275, 209, 275];
-group = [4, 5, 6, 3, 1, 7, 5, 4, 4, 4, 7, 4, 4, 6, 4, 4, 2, 3, 4, 6, 4, 1, 7, 3, 5, 1, 3, 7, 2, 6];
-urgent = [false, false, false, false, false, true, false, false, false, false, false, false, false, true, false, false, true, true, true, false, false, false, false, true, true, false, false, false, false, true];
 Tmax = 1586;
 % index 0 = requete fictive (cache vide), 1..n = requetes
 prefixe_commun = array2d(0..n, 0..n,
