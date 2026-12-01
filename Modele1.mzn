@@ -49,9 +49,26 @@ constraint forall (i in REQ) (retard[i] = max(0,fin[i] - deadline[i]));
 % On passe une seule fois par chaque requête 
 constraint circuit(suivant); 
 
+% ----- Heuristique ------
+% Calcul de la priorité 
+
+% Marge pour effectuer la tâche
+array[REQ] of int: marge = [max(0,deadline[j] - reception[j] - cout[0,j]) | j in REQ];  % si on traite j seule 
+% Urgence = 1/ marge -> puis normalisation 
+array[REQ] of float: urg = [(1 / marge[j]) | j in REQ];
+array[REQ] of float: urgence = [(urg[j] / max(urg)) | j in REQ];
+
+% Potentiel de partage avec les autres requêtes
+array[REQ] of float: part = [(sum(i in REQ) (prefixe_commun[i,j])) / longueur[j] | j in REQ]; 
+array[REQ] of float: partage = [if (max(part) > 0) then (part[j] / max(part)) else 0 endif | j in REQ]; 
+
+% priorité : score plus elevé = priorité + importante
+array[REQ] of float: score = [urgence[j] + partage[j] | j in REQ ];
+array[REQ] of int: priorite = arg_sort([-score[j] | j in REQ]); 
+
 % ----- Fonction objective -----
 var int: cout_total = sum(j in REQ) (retard[j]); 
-solve minimize cout_total; 
+solve :: int_search([debut[priorite[k]] | k in 1..n], input_order, indomain_min)  minimize cout_total; 
 
 output [
   "objectif = ", show(cout_total), "\n",
