@@ -57,10 +57,13 @@ array[REQ] of int: marge = [max(0,deadline[j] - reception[j] - cout[0,j]) | j in
 % Urgence = 1/ marge -> puis normalisation 
 array[REQ] of float: urg = [(1 / marge[j]) | j in REQ];
 array[REQ] of float: urgence = [(urg[j] / max(urg)) | j in REQ];
+array[REQ] of int: heuristique_urgence = arg_sort([-urgence[j] | j in REQ]); 
 
 % Potentiel de partage avec les autres requêtes
 array[REQ] of float: part = [(sum(i in REQ) (prefixe_commun[i,j])) / longueur[j] | j in REQ]; 
 array[REQ] of float: partage = [if (max(part) > 0) then (part[j] / max(part)) else 0 endif | j in REQ]; 
+array[REQ] of int: heuristique_partage = arg_sort([-partage[j] | j in REQ]); 
+
 
 % priorité : score plus elevé = priorité + importante
 array[REQ] of float: score = [urgence[j] + partage[j] | j in REQ ];
@@ -68,7 +71,13 @@ array[REQ] of int: priorite = arg_sort([-score[j] | j in REQ]);
 
 % ----- Fonction objective -----
 var int: cout_total = sum(j in REQ) (retard[j]); 
-solve :: int_search([debut[priorite[k]] | k in 1..n], input_order, indomain_min)  minimize cout_total; 
+
+%solve minimize cout_total; %sans heuristique
+solve :: int_search([suivant[priorite[k]] | k in 1..n] ++ [suivant[0]], input_order, indomain_min)  minimize cout_total;  %urgence + partage
+%solve :: int_search([suivant[heuristique_urgence[k]] | k in 1..n] ++ [suivant[0]], input_order, indomain_min)  minimize cout_total;  %urgence seule 
+%solve :: int_search([suivant[heuristique_partage[k]] | k in 1..n] ++ [suivant[0]], input_order, indomain_min)  minimize cout_total;  %partage seul
+
+
 
 output [
   "objectif = ", show(cout_total), "\n",
